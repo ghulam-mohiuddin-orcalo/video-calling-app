@@ -1,0 +1,40 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { User } from './user.entity';
+
+@Injectable()
+export class UsersService {
+  constructor(
+    @InjectRepository(User)
+    private readonly usersRepo: Repository<User>,
+  ) {}
+
+  async findByEmail(email: string): Promise<User | null> {
+    return this.usersRepo.findOne({ where: { email } });
+  }
+
+  async findById(id: string): Promise<User | null> {
+    return this.usersRepo.findOne({ where: { id } });
+  }
+
+  async create(data: {
+    email: string;
+    name: string;
+    password: string;
+  }): Promise<User> {
+    const user = this.usersRepo.create(data);
+    return this.usersRepo.save(user);
+  }
+
+  async updateRefreshToken(
+    userId: string,
+    refreshToken: string | undefined,
+  ): Promise<void> {
+    await this.usersRepo.update(userId, { refreshToken });
+  }
+
+  async findAll(): Promise<User[]> {
+    return this.usersRepo.find({ select: ['id', 'email', 'name'] });
+  }
+}
